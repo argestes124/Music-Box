@@ -1,0 +1,18 @@
+{
+  "theme": "CT",
+  "label": "凯尔特-03",
+  "neutral": [
+    "#0D0D0D",
+    "#323232",
+    "#6E6E6E",
+    "#BDBDBD",
+    "#EFEFEF",
+    "#FFFFFF"
+  ],
+  "accent": {
+    "edge": "#164B45",
+    "body": "#408A77",
+    "glaze": "#D6F0E6",
+    "signal": "#3453A1"
+  }
+}

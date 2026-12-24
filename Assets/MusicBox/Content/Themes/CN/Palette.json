@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "canvas": [
+    640,
+    360
+  ],
+  "colorSpace": "sRGB",
+  "neutral": {
+    "ink": "#0D0D0D",
+    "charcoal": "#323232",
+    "stone": "#6E6E6E",
+    "ash": "#BDBDBD",
+    "mist": "#EFEFEF",
+    "white": "#FFFFFF"
+  },
+  "theme": {
+    "id": "CN",
+    "label": "中国",
+    "accent": {
+      "edge": "#2B564F",
+      "carving": "#7EAA9D",
+      "glaze": "#D9EBE4",
+      "signal": "#FFF4D9"
+    }
+  },
+  "allowedAccentLayers": {
+    "boardFrame": [
+      "edge",
+      "carving",
+      "glaze"
+    ],
+    "tonePlaques": [
+      "edge",
+      "carving",
+      "glaze",
+      "signal"
+    ],
+    "bell": [
+      "edge",
+      "carving",
+      "glaze",
+      "signal"
+    ]
+  },
+  "coverage": {
+    "scope": "composited_game_view",
+    "mode": "reportOnly",
+    "guideline": "Grayscale dominates. Keep accents local. Never broaden borders to reach a quota."
+  },
+  "levelLabel": "{country}-{level:02d}",
+  "noteLabels": [
+    "宫",
+    "商",
+    "角",
+    "徵",
+    "羽"
+  ]
+}
