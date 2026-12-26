@@ -29,6 +29,7 @@ namespace MusicBox.Authoring
         }
         public static bool Verify(MelodyMap item)
         {
+            if(item.slot>=15)return JourneySolver.Check(item)==""&&JourneyLibrary.Replay(item);
             if(item.slot>=7)return MechanismSolver.Validate(item)=="" && MechanismSolver.Replay(item);
             if(!BasicGenerator.Validate(item))return false;
             var score=new ScoreModel(new Vector2Int(6,6),MelodyMap.Cell(item.start),MelodyMap.Cell(item.goal));
@@ -44,7 +45,7 @@ namespace MusicBox.Authoring
         }
         public static int Save(IEnumerable<MelodyMap> source,bool replace=false)
         {
-            var library=Read().Concat(Egypt()).ToDictionary(x=>x.id);
+            var library=Read().Concat(Egypt()).Concat(Later()).ToDictionary(x=>x.id);
             var candidates=source.ToList();
             foreach(var m in candidates)
                 if(!Verify(m)||!library.TryGetValue(m.song.id,out var current) ||
@@ -120,7 +121,7 @@ namespace MusicBox.Authoring
                     throw new Exception("Invalid slot "+slot);
                 total+=pool.maps.Length;
             }
-            foreach(int slot in MechanismSolver.Slots)
+            foreach(int slot in MechanismSolver.Slots.Concat(JourneySolver.Levels))
             {
                 var pool=ChinaScene.Pool(slot);
                 if(!pool)throw new Exception("缺少机关关卡库 "+slot);

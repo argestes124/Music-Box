@@ -33,10 +33,10 @@ namespace MusicBox
             Play(blocked ? bank.knock : bank.Note(pitch, replay));
         }
 
-        public void PlayPortal(Vector2Int cell, bool replay, bool entry)
+        public void PlayPortal(int pitch, bool replay, bool entry)
         {
             // The two notes use separate voices so the entrance can ring through the exit.
-            Play(bank.Note(bank.PitchIndex(cell), replay), entry ? .46f : 1f);
+            Play(bank.Note(pitch, replay), entry ? .46f : 1f);
         }
         public void Fracture() => Play(bank.fracture);
         public void Pickup() => Play(bank.pickup);

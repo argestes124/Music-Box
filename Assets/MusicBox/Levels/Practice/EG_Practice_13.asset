@@ -26,5 +26,5 @@ MonoBehaviour:
   conductor: {x: 0, y: 0}
   cutLimit: 2
   stones: []
-  nextScene: 
+  nextScene: CT_Practice_14
   beatSeconds: 0.41

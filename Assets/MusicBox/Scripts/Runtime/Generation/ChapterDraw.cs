@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace MusicBox
 {
-    // Each chapter contains at most four generated slots. Plan the remaining slots
+    // Each chapter contains at most five generated slots. Plan the remaining slots
     // before committing so a random early pick cannot strand the next lesson.
     public static class ChapterDraw
     {
@@ -17,15 +17,26 @@ namespace MusicBox
         }
         public static bool Similar(MelodyMap a,MelodyMap b)
         {
-            if((a.keyCell==0)!=(b.keyCell==0))return false;
+            bool Same(int x,int y,int r)=>x==0?y==0:y>0&&Transform(x-1,r)==y-1;
             for(int r=0;r<8;r++)
                 if(Transform(a.start,r)==b.start&&Transform(a.goal,r)==b.goal&&
-                    (a.keyCell==0||Transform(a.keyCell-1,r)==b.keyCell-1))return true;
+                    Same(a.keyCell,b.keyCell,r)&&Same(a.baton,b.baton,r)&&Same(a.rock,b.rock,r)&&
+                    ((Same(a.doorA,b.doorA,r)&&Same(a.doorB,b.doorB,r))||
+                     (Same(a.doorA,b.doorB,r)&&Same(a.doorB,b.doorA,r))))return true;
             return false;
         }
         static bool Compatible(int slot,MelodyMap a,List<MelodyMap> past)
         {
             if(past.Any(p=>a.song.id==p.song.id||a.path==p.path))return false;
+            if(slot>=17 && slot<=19 || slot>=22&&slot<=25 || slot>=30)
+            {
+                int begin=slot>=30?30:slot>=22?22:17;
+                int unique=begin==17?2:3;
+                var earlier=past.Where(p=>p.slot>=begin).ToArray();
+                if(earlier.Any(p=>p.tag==a.tag))return false;
+                if(earlier.Length<unique && earlier.Any(p=>p.Group==a.Group))return false;
+                if(earlier.Length>=unique && earlier.Last().Group==a.Group)return false;
+            }
             if(past.Count==0)return true;
             var prev=past[past.Count-1];
             if(slot==11 && prev.slot==10)return prev.tag!=a.tag;
@@ -44,9 +55,10 @@ namespace MusicBox
                 var candidates=Enumerable.Range(0,pool.maps.Length).Where(j=>Compatible(pool.slot,pool.maps[j],past));
                 if(i==0 && manual>=0)candidates=candidates.OrderBy(j=>(j+pool.maps.Length-manual)%pool.maps.Length);
                 else candidates=candidates.OrderBy(j=>i==0&&j==recent?1:0)
+                    .ThenBy(j=>past.Count>0&&pool.maps[j].dependency>0&&pool.maps[j].dependency<past.Last().dependency?1:0)
                     .ThenBy(j=>past.Count(p=>p.song.id[3]==pool.maps[j].song.id[3]))
                     .ThenBy(j=>past.Count>0&&past.Last().song.id[3]==pool.maps[j].song.id[3]?1:0)
-                    .ThenBy(j=>past.Count(p=>Similar(pool.maps[j],p))).ThenBy(j=>rng.Next());
+                    .ThenBy(j=>past.Skip(Math.Max(0,past.Count-3)).Count(p=>Similar(pool.maps[j],p))).ThenBy(j=>rng.Next());
                 foreach(int j in candidates.ToArray())
                 {
                     past.Add(pool.maps[j]);

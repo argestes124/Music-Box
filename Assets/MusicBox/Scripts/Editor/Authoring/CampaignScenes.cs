@@ -68,13 +68,15 @@ namespace MusicBox.Authoring
                 var p=PixelGrid.Center(cell,level.size);
                 return World(group,name,s,p.x,p.y,4);
             }
-            if(level.key!=default)
+            bool dynamicProps=level.pool && level.number>=15;
+            if(level.key!=default||dynamicProps)
             {
                 board.key=Prop("Key",theme.key,level.key);
                 var p=PixelGrid.Center(level.goal,level.size);
-                board.padlock=World(group,"Locked",theme.padlock,p.x-4.5f,p.y+5.5f,5);
+                board.padlock=World(group,"Locked",theme.padlock?theme.padlock:EgyptTheme.padlock,p.x-4.5f,p.y+5.5f,5);
+                board.key.enabled=board.padlock.enabled=level.key!=default;
             }
-            if(level.portalA!=default)
+            if(level.portalA!=default||dynamicProps)
             {
                 board.portalA=Prop("Portal A",theme.portalA,level.portalA);
                 board.portalB=Prop("Portal B",theme.portalB,level.portalB);
@@ -82,11 +84,12 @@ namespace MusicBox.Authoring
                 board.accentA=Prop("Entry note A",triangle,level.portalA);
                 board.accentB=Prop("Entry note B",triangle,level.portalB);
                 board.accentA.sortingOrder=board.accentB.sortingOrder=1;
+                board.portalA.enabled=board.portalB.enabled=board.accentA.enabled=board.accentB.enabled=level.portalA!=default;
             }
-            if(level.conductor!=default)
+            if(level.conductor!=default||dynamicProps)
             {
                 board.baton=ArrayOf(4,i=>Shared("Mechanics/Conductor/"+i));
-                board.conductor=Prop("Conductor",board.baton[0],level.conductor);
+                board.conductor=Prop("Conductor",board.baton[0],level.conductor);board.conductor.enabled=level.conductor!=default;
             }
             board.obstacles=level.stones.Select((p,i)=>Prop("Stone "+(i+1),i%2==0?theme.stone:theme.stoneAlt,p)).ToArray();
             if(board.obstacles.Length>0)

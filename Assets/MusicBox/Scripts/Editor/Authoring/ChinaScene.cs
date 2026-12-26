@@ -275,14 +275,14 @@ namespace MusicBox.Authoring
         static void AddPanels(ScoreHud hud, LevelDefinition level)
         {
             var t=hud.transform;
-            if(level.conductor!=default)
+            if(level.conductor!=default||level.pool&&level.number>=30)
             {
                 hud.cut=Hit(hud.actionMenu.transform,"Cut or restore",154,10,44,21);
                 hud.cutMenu=Skin("CutMenu");hud.restoreMenu=Skin("RestoreMenu");
                 hud.quotas=ArrayOf(3,i=>Skin("Cuts"+i));
                 hud.meter=Pic(t,hud.quotas[2],514.5f,228);
                 hud.meter.enabled=false;hud.rest=Skin("Rest");hud.restSlot=Skin("RestSlot");
-                hud.tip=Skin("CatTip");
+                hud.tip=level.pool?null:Skin("CatTip");
             }
             else if(level.pool)hud.tip=null;
             else if(level.number==2)hud.tip=Shared("Manual/BumpTip");

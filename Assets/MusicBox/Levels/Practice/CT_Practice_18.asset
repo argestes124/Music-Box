@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd9fd48cac517f447a90f48265e9d1a0, type: 3}
+  m_Name: CT_Practice_18
+  m_EditorClassIdentifier: Assembly-CSharp::MusicBox.LevelDefinition
+  theme: {fileID: 11400000, guid: 273fc5b84129914449fb9041e7f367aa, type: 2}
+  pool: {fileID: 11400000, guid: 1c8ab6ff2bdb9c34da9d0e8f8e584fe2, type: 2}
+  lesson: Portal
+  campaignSlot: 18
+  number: 18
+  size: {x: 6, y: 6}
+  start: {x: 4, y: 3}
+  goal: {x: 3, y: 2}
+  key: {x: 2, y: 2}
+  portalA: {x: 6, y: 3}
+  portalB: {x: 5, y: 6}
+  conductor: {x: 0, y: 0}
+  cutLimit: 2
+  stones: []
+  nextScene: CT_Practice_19
+  beatSeconds: 0.41

@@ -68,5 +68,62 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/MusicBox/Scenes/Practice/EG_Practice_13.unity
     guid: 3ddd7de4311b693419022946f699a60c
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/CT_Practice_14.unity
+    guid: 4481c27db8a94dc4b9d779f98bb83066
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/CT_Practice_15.unity
+    guid: 60c5bab9c7df8474a9e06be3b45b8b0e
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/CT_Practice_16.unity
+    guid: 56d78729690a1494594116a061ab3b8c
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/CT_Practice_17.unity
+    guid: e139f2d0358a4fe43a9d3b5b032dd4d4
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/CT_Practice_18.unity
+    guid: 2896f060061ca5d47a68fc09a5dd0a53
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/CT_Practice_19.unity
+    guid: dfdc34a7fa5260b488d915e183d5db23
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_20.unity
+    guid: f5f6ecd56d8bc784a8e0c528c63ce7dc
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_21.unity
+    guid: 977f0ba88acefec42ada043df5cdd7dc
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_22.unity
+    guid: 6d0296918d3f751428ca3ab6a79a5f3d
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_23.unity
+    guid: a9c8d3f4a44386648961ae4e642f7145
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_24.unity
+    guid: b1e3eed812fc74b4cb9a07bcab11d777
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_25.unity
+    guid: 159d11bed3b66e74eb014b04f1ad765d
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_26.unity
+    guid: becf9206e6a47c34abdc0f456ee68d1f
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_27.unity
+    guid: 8523464ff0a4f2545866afbe0f880da1
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_28.unity
+    guid: 7e117109dd4e57742807d845553d25c2
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_29.unity
+    guid: 472e9cddcb3735143a07a7c0367e11ba
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_30.unity
+    guid: 957fd736db8b26b46aebc3a39f9d1264
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_31.unity
+    guid: 17fe66a6e03363248a05a8856bcc3289
+  - enabled: 1
+    path: Assets/MusicBox/Scenes/Practice/JP_Practice_32.unity
+    guid: 2129e5cd22239e04581449818f0dfb10
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

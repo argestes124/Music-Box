@@ -18,17 +18,19 @@ namespace MusicBox.Authoring
         static void PracticeHud(LevelController c)
         {
             var ui=c.gameObject.AddComponent<MelodySession>();
-            int slot=c.level.number,end=slot<=5?5:slot<=8?8:13;
+            int slot=c.level.number,end=slot<=5?5:slot<=8?8:slot<=13?13:slot<=19?19:slot<=25?25:32;
             ui.upcoming=Enumerable.Range(slot,end-slot+1).Select(Pool).ToArray();
             var hud=c.hud;
             var t=UIGroup(hud.transform,"Melody");
             t.SetAsFirstSibling();
             Sprite S(string name)=>Shared("Practice/"+name);
             Pic(t,S("Card"),106,167);
-            bool egypt=c.level.number>=10;
-            ui.names=ArrayOf(3,i=>S((egypt?"Egypt":"Name")+i));
+            bool egypt=slot>=10&&slot<14;
+            string code=slot<14?"":slot<20?"CT":"JP";
+            int tones=c.level.theme.music.degreesPerOctave;
+            ui.names=ArrayOf(3,i=>S((egypt?"Egypt":code+"Name")+i));
             ui.family=Pic(t,ui.names[0],106,108);
-            ui.symbols=ArrayOf(egypt?8:6,i=>i==(egypt?7:5)?S("Knock"):S((egypt?"EGTone":"Tone")+i));
+            ui.symbols=ArrayOf(tones+2,i=>i==tones?S("Knock"):i==tones+1?S("Break"):S((egypt?"EGTone":code+"Tone")+i));
             int n=c.level.number>=7?7:c.level.number+2;
             ui.cells=new Image[n*2];ui.glyphs=new Image[n*2];
             for(int i=0;i<n*2;i++)

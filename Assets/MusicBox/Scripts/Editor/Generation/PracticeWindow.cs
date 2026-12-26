@@ -16,15 +16,20 @@ namespace MusicBox.Authoring
             var win=GetWindow<PracticeWindow>("旋律关卡");
             win.minSize=new Vector2(420,560);
         }
-        static readonly int[] numbers={2,3,4,5,7,8,10,11,12,13};
+        static readonly int[] numbers={2,3,4,5,7,8,10,11,12,13,15,16,17,18,19,21,22,23,24,25,28,29,30,31,32};
         static readonly string[] names={"02　中国 · 逆序 4 拍","03　中国 · 逆序 5 拍","04　中国 · 逆序 6 拍","05　中国 · 逆序 7 拍",
-            "07　中国 · 玩家碰撞","08　中国 · 猫咪碰撞","10　埃及 · 钥匙","11　埃及 · 钥匙","12　埃及 · 碰撞与钥匙","13　埃及 · 碰撞与钥匙"};
+            "07　中国 · 玩家碰撞","08　中国 · 猫咪碰撞","10　埃及 · 钥匙","11　埃及 · 钥匙","12　埃及 · 碰撞与钥匙","13　埃及 · 碰撞与钥匙",
+            "15　凯尔特 · 传送转向","16　凯尔特 · 回放传送","17　凯尔特 · 双机制","18　凯尔特 · 双机制","19　凯尔特 · 双机制",
+            "21　日本 · 一次剪切","22　日本 · 剪切组合","23　日本 · 剪切组合","24　日本 · 剪切组合","25　日本 · 剪切组合",
+            "28　日本 · 玩家破石","29　日本 · 回放破石","30　日本 · 碎石组合","31　日本 · 碎石组合","32　日本 · 碎石组合"};
         static readonly string[] cn={"宫","商","角","徵","羽"},eg={"C","Db","E","F","G","Ab","Bb"};
-        int slotIndex=4,seed=20261226,count=15,choice,index,tagIndex,length,kind,tool,paint;
+        int slotIndex=10,seed=20261226,count=15,choice,index,tagIndex,length,kind,tool,paint;
         int Slot=>numbers[slotIndex];
         bool Basic=>Slot<=5;
-        string[] Notes=>Slot<10?cn:eg;
-        ChapterTheme Theme=>Slot<10?ChinaScene.ChinaTheme:ChinaScene.EgyptTheme;
+        static readonly string[] ct={"C","D","Eb","F","G","A","Bb"},jp={"C","Db","F","G","Ab"};
+        string[] Notes=>Slot<10?cn:Slot<14?eg:Slot<20?ct:jp;
+        string Code=>Slot<10?"CN-":Slot<14?"EG-":Slot<20?"CT-":"JP-";
+        ChapterTheme Theme=>ChinaScene.ThemeFor(Slot);
         Vector2 scroll;
         bool reveal;
         string result="选择关位，读取关卡库或生成候选。";
@@ -33,11 +38,12 @@ namespace MusicBox.Authoring
         readonly Dictionary<MelodyMap,string> issues=new Dictionary<MelodyMap,string>();
         Phrase[] songs;
         int beat;
-        double next;
+        double next,exitTime;
+        AudioClip delayed;
         MelodyMap listening;
         void OnEnable()
         {
-            songs=PracticeLibrary.Read().Concat(PracticeLibrary.Egypt()).ToArray();
+            songs=PracticeLibrary.Read().Concat(PracticeLibrary.Egypt()).Concat(PracticeLibrary.Later()).ToArray();
             EditorApplication.playModeStateChanged+=State;
         }
         void State(PlayModeStateChange s){Stop();Repaint();}
@@ -47,18 +53,28 @@ namespace MusicBox.Authoring
         void Stop()
         {
             EditorApplication.update-=Tick;
+            delayed=null;
             if(listening!=null)preview?.GetMethod("StopAllPreviewClips",Type.EmptyTypes)?.Invoke(null,null);
             listening=null;
         }
         void Tick()
         {
             if(listening==null||EditorApplication.isPlayingOrWillChangePlaymode){Stop();return;}
+            if(delayed && EditorApplication.timeSinceStartup>=exitTime)
+            {
+                play.Invoke(null,new object[]{delayed,0,false});delayed=null;
+            }
             if(EditorApplication.timeSinceStartup<next)return;
             if(beat>=listening.song.beats*2){listening=null;Stop();Repaint();return;}
             int degree=listening.Sound(beat);
             var bank=Theme.music;
-            var clip=degree<0?bank.knock:bank.Note(degree,beat>=listening.song.beats);
-            play.Invoke(null,new object[]{clip,0,false});
+            var clip=degree==-3?null:degree==-2?bank.fracture:degree<0?bank.knock:bank.Note(degree,beat>=listening.song.beats);
+            if(listening.portalBeat==beat+1)
+            {
+                delayed=clip;exitTime=EditorApplication.timeSinceStartup+.1;
+                clip=bank.Note(listening.notes[listening.entryCell-1],beat>=listening.song.beats);
+            }
+            if(clip)play.Invoke(null,new object[]{clip,0,false});
             beat++;next=EditorApplication.timeSinceStartup+.41;Repaint();
         }
         void Listen(MelodyMap m)
@@ -67,7 +83,7 @@ namespace MusicBox.Authoring
             if(play==null){result="此版本不支持编辑器预听，请在试玩中点击听一遍。";return;}
             listening=m;beat=0;next=0;EditorApplication.update+=Tick;
         }
-        string[] Tags=>Basic?new[]{"基础逆序"}:PracticeLibrary.Choices(Slot);
+        string[] Tags=>Basic?new[]{"基础逆序"}:Slot>=15?JourneySolver.Options(Slot):PracticeLibrary.Choices(Slot);
         bool Filter(MelodyMap m)=> (choice==0||m.song.id[3]=='A'+choice-1)
             &&(length==0||m.song.beats==length+3)&&(tagIndex==0||m.tag==Tags[tagIndex-1])
             &&(kind==0||m.Category==(kind==1?"常规学习":"核心巩固"));
@@ -80,12 +96,14 @@ namespace MusicBox.Authoring
         }
         void Generate()
         {
-            var list=songs.Where(t=>t.id.StartsWith(Slot<10?"CN-":"EG-")&&(choice==0||t.id[3]=='A'+choice-1)
+            var list=songs.Where(t=>t.id.StartsWith(Code)&&(choice==0||t.id[3]=='A'+choice-1)
                 &&(Basic?t.beats==Slot+2:length==0||t.beats==length+3)).ToArray();
             if(!Basic)
             {
                 var tags=tagIndex==0?Tags:new[]{Tags[tagIndex-1]};
-                var batch=MechanismGenerator.Generate(Slot,list,tags,seed,count,out string status,kind);
+                string status;
+                var batch=Slot>=15?JourneyGenerator.Generate(Slot,list,tags,seed,count,out status,kind):
+                    MechanismGenerator.Generate(Slot,list,tags,seed,count,out status,kind);
                 Display(batch.Where(Filter).Take(count),status);return;
             }
             var batches=list.Select(song=>BasicGenerator.Generate(song,unchecked(seed+song.id[3]),Math.Max(200,count*10),count)).ToList();
@@ -96,6 +114,7 @@ namespace MusicBox.Authoring
         }
         public static string Recheck(MelodyMap m)
         {
+            if(m.slot>=15)return JourneySolver.Check(m,true);
             if(m.slot>=7)return Validate(m,true);
             if(m.start==m.goal)return "起点与终点重叠";
             if(!OnScore(m,m.path))
@@ -118,9 +137,14 @@ namespace MusicBox.Authoring
         void Board(MelodyMap m)
         {
             int n=m.song.beats;
-            string Line(int start)=>string.Join("  ",Enumerable.Range(start,n).Select(i=>m.Sound(i)<0?"撞":Notes[m.Sound(i)]));
+            string Line(int start)=>string.Join("  ",Enumerable.Range(start,n).Select(i=>m.Sound(i)==-3?"休":m.Sound(i)==-2?"碎":m.Sound(i)==-1?"撞":Notes[m.Sound(i)]));
             EditorGUILayout.LabelField("规划  "+Line(0)+"      回放  "+Line(n));
-            tool=GUILayout.Toolbar(tool,Slot<10?new[]{"查看","配音","起点","终点"}:new[]{"查看","配音","起点","终点","钥匙"});
+            var tools=new List<string>{"查看","配音","起点","终点"};
+            if(m.keyCell>0)tools.Add("钥匙");
+            if(m.doorA>0){tools.Add("门A");tools.Add("门B");}
+            if(m.rock>0)tools.Add("碎石");
+            if(m.baton>0)tools.Add("指挥");
+            tool=GUILayout.Toolbar(Math.Min(tool,tools.Count-1),tools.ToArray());
             if(tool==1)paint=GUILayout.Toolbar(paint,Notes);
             var area=GUILayoutUtility.GetRect(246,246,GUILayout.ExpandWidth(true));
             var theme=Theme;
@@ -130,7 +154,8 @@ namespace MusicBox.Authoring
             {
                 var rect=new Rect(area.center.x-122+i%6*41,area.y+1+(5-i/6)*41,39,39);
                 EditorGUI.DrawRect(rect,theme.degreeColors[m.notes[i]]);
-                string sign=(i==m.start?"猫":"")+(i==m.goal?"门":"")+(i+1==m.keyCell?"钥":"");
+                string sign=(i==m.start?"猫":"")+(i==m.goal?"门":"")+(i+1==m.keyCell?"钥":"")+
+                    (i+1==m.rock?"石":"")+(i+1==m.baton?"挥":"")+(i+1==m.doorA?"A":"")+(i+1==m.doorB?"B":"");
                 GUI.Label(rect,new GUIContent((sign==""?"":sign+"\n")+Notes[m.notes[i]],MelodyMap.Cell(i).ToString()),style);
                 var e=Event.current;
                 if(tool>0&&e.type==EventType.MouseDown&&e.button==0&&rect.Contains(e.mousePosition))
@@ -138,13 +163,21 @@ namespace MusicBox.Authoring
                     if(tool==1)m.notes[i]=paint;
                     if(tool==2)m.start=i;
                     if(tool==3)m.goal=i;
-                    if(tool==4)m.keyCell=i+1;
+                    switch(tools[tool])
+                    {
+                        case "钥匙":m.keyCell=i+1;break;
+                        case "门A":m.doorA=i+1;break;
+                        case "门B":m.doorB=i+1;break;
+                        case "碎石":m.rock=i+1;break;
+                        case "指挥":m.baton=i+1;break;
+                    }
                     Check(m);e.Use();Repaint();
                 }
             }
             EditorGUILayout.BeginHorizontal();
             if(GUILayout.Button("撤回本图修改")){JsonUtility.FromJsonOverwrite(original[m],m);issues.Remove(m);result="已恢复。";}
             if(GUILayout.Button("重新求解"))Check(m);
+            using(new EditorGUI.DisabledScope(issues.ContainsKey(m)))
             if(GUILayout.Button(listening==m?"停止":"试听")){if(listening==m)Stop();else Listen(m);}
             EditorGUILayout.EndHorizontal();
         }
@@ -152,7 +185,8 @@ namespace MusicBox.Authoring
         {
             int n=m.song.beats;
             string gap=m.bypass>0?m.bypass.ToString():n+" 步内未找到";
-            EditorGUILayout.LabelField($"{m.Category}   {m.tag}   L{n}   M0   {m.Roles}   {(Slot>=12?"D1 · 分别使用":"")}",EditorStyles.boldLabel);
+            EditorGUILayout.LabelField($"{m.Category}   {m.tag}   L{n}   M0   {m.Roles}   {m.Relation}",EditorStyles.boldLabel);
+            if(!string.IsNullOrEmpty(m.evidence))EditorGUILayout.LabelField(m.evidence,EditorStyles.wordWrappedMiniLabel);
             EditorGUILayout.LabelField($"通关 U {m.wins}    最短 d {m.shortest} 步 / F {m.fastest} 解    捷径差 J {n-m.shortest}");
             EditorGUILayout.LabelField($"旋律 G / A {m.melodies}    误导 B {m.misleading}    自由 V {m.forks}    隐藏 Z {m.hidden}");
             if(!Basic)
@@ -160,13 +194,17 @@ namespace MusicBox.Authoring
                 EditorGUILayout.LabelField($"Q谱 {m.goodSong}/{m.melodies}    Q短 {m.goodShort}/{m.fastest} ({100.0*m.goodShort/m.fastest:0.##}%)    d绕 {gap}");
                 EditorGUILayout.LabelField($"木击 {EventAt(m.knockBeat,n)}    首次取钥匙 {EventAt(m.pickBeat,n)}");
                 if(m.keyCell>0)EditorGUILayout.LabelField($"忽略钥匙 d₀ {m.d0}    指定角色 dᵣ {m.dr}    绕路 ΔP {m.dr-m.d0}");
+                if(m.doorA!=0)EditorGUILayout.LabelField("传送 "+EventAt(m.portalBeat,n)+"    主音按出口");
+                if(m.rock!=0)EditorGUILayout.LabelField("破坏 "+EventAt(m.breakBeat,n)+"    首次通过 "+EventAt(m.throughBeat,n));
+                if(m.baton!=0)EditorGUILayout.LabelField("拾取 "+EventAt(m.batonBeat,n)+"    最少剪切 "+m.minCuts+"    参考休止 "+EventAt(m.restBeat,n));
                 if(m.knockBeat>0)EditorGUILayout.LabelField("双方不撞墙的最短解 "+(m.noWall==0?n+" 步内未找到":m.noWall+" 步"));
             }
             reveal=EditorGUILayout.Toggle("展开路线与反例",reveal);
+            string Cuts(int mask)=>mask==0?"":" 剪 "+string.Join(",",Enumerable.Range(1,n).Where(j=>(mask&(1<<(j-1)))!=0));
             if(reveal)
             {
-                EditorGUILayout.LabelField("参考 "+Arrow(m.path)+"    最短 "+Arrow(m.shortestPath));
-                if(m.bypass>0)EditorGUILayout.LabelField("绕开目标 "+Arrow(m.counter));
+                EditorGUILayout.LabelField("参考 "+Arrow(m.path)+"    最短 "+Arrow(m.shortestPath)+Cuts(m.shortMask));
+                if(m.bypass>0)EditorGUILayout.LabelField("绕开目标 "+Arrow(m.counter)+Cuts(m.counterMask));
                 EditorGUILayout.LabelField("地块音符数量极差 "+MechanismGenerator.Spread(m)+"    种子 "+m.seed);
             }
         }
@@ -191,7 +229,7 @@ namespace MusicBox.Authoring
             int prev=slotIndex;
             slotIndex=EditorGUILayout.Popup("主线关位",slotIndex,names);
             if(prev!=slotIndex)choice=length=tagIndex=kind=tool=paint=0;
-            choice=EditorGUILayout.Popup("曲目",choice,Slot<10?new[]{"全部","竹间雨","过石桥","纸鸢"}:new[]{"全部","砂上的光","夜航","阶影"});
+            choice=EditorGUILayout.Popup("曲目",choice,new[]{"全部"}.Concat(songs.Where(t=>t.id.StartsWith(Code)&&t.beats==4).OrderBy(t=>t.id).Select(t=>t.title)).ToArray());
             if(!Basic)
             {
                 length=EditorGUILayout.Popup("拍数",length,new[]{"4～7 拍","4 拍","5 拍","6 拍","7 拍"});
@@ -212,7 +250,7 @@ namespace MusicBox.Authoring
             {
                 int prevIndex=index;
                 index=EditorGUILayout.IntSlider("候选编号",index+1,1,maps.Count)-1;
-                if(index!=prevIndex)Stop();
+                if(index!=prevIndex){Stop();tool=0;}
                 var m=maps[index];
                 EditorGUILayout.LabelField($"{m.song.id}  {m.song.title}   起点 {MelodyMap.Cell(m.start)}    终点 {MelodyMap.Cell(m.goal)}");
                 Board(m);

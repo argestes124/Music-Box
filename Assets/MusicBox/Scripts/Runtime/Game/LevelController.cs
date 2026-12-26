@@ -38,7 +38,7 @@ namespace MusicBox
             music.StopAll();
             SceneManager.LoadScene(scene);
         }
-        public void NextChapter() => LoadChapter(string.IsNullOrEmpty(level.nextScene) ? (level.pool && level.number==13?"CN_Practice_01":"CN_01") : level.nextScene);
+        public void NextChapter() => LoadChapter(string.IsNullOrEmpty(level.nextScene) ? (level.pool && level.number==32?"CN_Practice_01":"CN_01") : level.nextScene);
 
         void Start()
         {
@@ -187,7 +187,7 @@ namespace MusicBox
         }
         void PortalExit()
         {
-            music.PlayPortal(exitCell,exitReplay,false);
+            music.PlayPortal(level.Pitch(exitCell),exitReplay,false);
             hud.SetTone(level.Degree(exitCell));
             exitDelay=0;
         }
@@ -198,7 +198,7 @@ namespace MusicBox
             if(after.broken!=default){music.Fracture();return;}
             if(after.entry!=default)
             {
-                music.PlayPortal(after.entry,echo,true);
+                music.PlayPortal(level.Pitch(after.entry),echo,true);
                 hud.SetTone(level.Degree(after.entry));
                 exitCell=after.position;exitReplay=echo;exitDelay=.10f;
                 return;

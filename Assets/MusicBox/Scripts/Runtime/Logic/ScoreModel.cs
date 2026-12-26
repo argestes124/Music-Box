@@ -177,6 +177,18 @@ namespace MusicBox
             return state;
         }
 
+        public bool PredictWarp(int toggle)
+        {
+            bool allowed=toggle>=0&&toggle<Count&&CutLimit>0&&(IsCut(toggle)||RemainingCuts>0);
+            var state=PlayerState(Count).Hold();
+            for(int i=Count-1;i>=0;i--)
+            {
+                if(IsCut(i)^(allowed&&i==toggle))continue;
+                state=Step(state,Direction(i));
+                if(state.entry!=default)return true;
+            }
+            return false;
+        }
         public bool WouldWin => Count > 0 && EchoAt(Count) == goal &&
                                 (key == default || EchoState(Count).hasKey);
         public bool CanUndo=>undo.Count!=0;

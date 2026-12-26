@@ -1,0 +1,1 @@
+225 maps, 225 repairs and overlap tests, 87 cut forecasts/restores, 450 chapter draws. —=75, D3=21, D1=105, D2=24. 375 maps validated. PASS 7 manual levels | PASS - original layouts and CN tutorial, key condition, portal reentry, four rest rhythms, edit history, stone revisions PASS - both solutions, edit history, collision, late win, 10000 commands, 4 viewports

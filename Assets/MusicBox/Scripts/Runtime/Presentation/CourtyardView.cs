@@ -17,9 +17,10 @@ namespace MusicBox
                 var main=cell==level.portalA?level.portalB:cell==level.portalB?level.portalA:cell;
                 stones[i].color=level.map==null ? level.theme.Tone(main) : level.theme.degreeColors[level.Degree(main)];
             }
-            if(accentA)accentA.color=level.theme.Tone(level.portalA);
-            if(accentB)accentB.color=level.theme.Tone(level.portalB);
+            if(accentA && level.portalA!=default)accentA.color=level.theme.degreeColors[level.Degree(level.portalA)];
+            if(accentB && level.portalB!=default)accentB.color=level.theme.degreeColors[level.Degree(level.portalB)];
         }
+        bool forecastWarp;
         float clock, moveAge = 1, ringAge = 1, chimeAge = 1;
         bool stopped, echo, bump, facingLeft;
         Vector2 from, to, direction;
@@ -36,6 +37,18 @@ namespace MusicBox
         {
             if(!forecast)return;
             forecast.enabled=show && score.Count>0;
+            if(level.map!=null && level.conductor!=default)
+            {
+                bool preview=forecast.enabled && toggle>=0 && score.CutLimit>0;
+                var endState=preview?score.Predict(toggle):default;
+                var faint=new Color(1,1,1,.32f);
+                if(key)key.color=padlock.color=preview&&endState.hasKey?faint:Color.white;
+                for(int i=0;i<obstacles.Length;i++)obstacles[i].color=preview&&endState.IsBroken(i)?faint:Color.white;
+                if(portalA && portalA.enabled)
+                {
+                    forecastWarp=preview&&score.PredictWarp(toggle);
+                }
+            }
             if(!forecast.enabled)return;
             var end=score.Predict(toggle).position;
             var point=PixelGrid.Center(end,level.size);
@@ -57,7 +70,20 @@ namespace MusicBox
             }
             var target = PixelGrid.Center(level.goal, level.size);
             PixelGrid.Place(gate.transform,target);
-            if(key && level.map!=null)
+            if(level.map!=null && level.number>=15)
+            {
+                void Set(SpriteRenderer item,Vector2Int cell)
+                {
+                    item.enabled=cell!=default;
+                    if(item.enabled)PixelGrid.Place(item.transform,PixelGrid.Center(cell,level.size));
+                }
+                Set(portalA,level.portalA);Set(portalB,level.portalB);
+                Set(accentA,level.portalA);Set(accentB,level.portalB);
+                Set(conductor,level.conductor);Set(key,level.key);
+                padlock.enabled=level.key!=default;
+                for(int i=0;i<obstacles.Length;i++)Set(obstacles[i],level.stones[i]);
+            }
+            if(key && level.map!=null && level.key!=default)
             {
                 PixelGrid.Place(key.transform,PixelGrid.Center(level.key,level.size));
                 PixelGrid.Snap(padlock,(Vector2)target+new Vector2(-4.5f,5.5f));
@@ -78,8 +104,8 @@ namespace MusicBox
         {
             ink.Draw(score,played);
             var state=played>0?score.EchoState(played):score.PlayerState(score.Count);
-            if(key)key.enabled=padlock.enabled=!state.hasKey;
-            if(conductor)conductor.enabled=score.CutLimit==0;
+            if(key)key.enabled=padlock.enabled=level.key!=default&&!state.hasKey;
+            if(conductor)conductor.enabled=level.conductor!=default&&score.CutLimit==0;
             if(obstacles!=null)for(int i=0;i<obstacles.Length;i++)
                 obstacles[i].enabled=!state.IsBroken(i);
         }
@@ -137,9 +163,9 @@ namespace MusicBox
                 center=Vector2.Lerp(from,entryCenter,Mathf.SmoothStep(0,1,moveAge/.10f));
             else if(teleport)center=to;
             if(conductor && conductor.enabled)conductor.sprite=baton[(int)(clock*5.4f)%baton.Length];
-            if(portalA)
+            if(portalA && portalA.enabled)
             {
-                float lift=teleport?Mathf.Max(0,1-moveAge/.28f):0;
+                float lift=forecastWarp?.7f:teleport?Mathf.Max(0,1-moveAge/.28f):0;
                 portalA.transform.localScale=portalB.transform.localScale=Vector3.one*(1+.12f*lift);
                 portalA.color=portalB.color=new Color(1,1,1,1-lift*.44f);
             }

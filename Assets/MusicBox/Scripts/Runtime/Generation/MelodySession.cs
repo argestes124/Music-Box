@@ -15,7 +15,7 @@ namespace MusicBox
         public Sprite[] names;
         public static int forced=-1;
         public MelodyPool[] upcoming;
-        static readonly int[] recent={-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+        static readonly int[] recent=new int[32];
         static readonly System.Collections.Generic.List<MelodyMap> chapter=new System.Collections.Generic.List<MelodyMap>();
         static int previous=-1;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -23,7 +23,8 @@ namespace MusicBox
         LevelController game;
         MelodyMap map;
         int index;
-        float beat;
+        float beat,portalDelay;
+        int delayedTone;bool delayedEcho;
         int audition=-1;
         public void Select(LevelDefinition level)
         {
@@ -73,7 +74,7 @@ namespace MusicBox
             });
             listen.onClick.AddListener(()=>{
                 if(!game.Editing)return;
-                game.music.StopAll();
+                game.music.StopAll();portalDelay=0;
                 if(audition>=0){audition=-1;Refresh();return;}
                 audition=0;beat=0;
             });
@@ -82,12 +83,23 @@ namespace MusicBox
         {
             if(audition<0 || !game)return;
             if(game.MenuOpen)return;
-            if(!game.Editing){audition=-1;Refresh();return;}
+            if(!game.Editing){portalDelay=0;audition=-1;Refresh();return;}
+            if(portalDelay>0 && (portalDelay-=Time.unscaledDeltaTime)<=0)
+            {
+                game.music.PlayPortal(delayedTone,delayedEcho,false);game.hud.SetTone(delayedTone);
+            }
             beat-=Time.unscaledDeltaTime;
             if(beat>0)return;
             if(audition==map.song.beats*2){audition=-1;Refresh();return;}
-            int tone=map.Sound(audition);
-            game.music.PlayStep(tone,audition>=map.song.beats,tone<0);
+            int tone=map.DisplayTone(audition);
+            if(map.portalBeat==audition+1)
+            {
+                delayedTone=tone;delayedEcho=audition>=map.song.beats;
+                tone=map.notes[map.entryCell-1];portalDelay=.10f;
+                game.music.PlayPortal(tone,delayedEcho,true);
+            }
+            else if(tone==-2)game.music.Fracture();
+            else game.music.PlayStep(tone,audition>=map.song.beats,tone<0);
             if(map.pickBeat==audition+1)game.music.Pickup();
             game.hud.SetTone(tone);
             audition++;
@@ -105,20 +117,23 @@ namespace MusicBox
             {
                 if(i>=n*2)break;
                 int k=i%n+1;bool echo=i>=n;
-                int value=map.Sound(i);
+                int value=map.DisplayTone(i);
                 bool entered=k<=score.Count && (!echo || score.Count==n);
                 bool correct=false;
                 if(entered)
                 {
                     var pos=echo?score.EchoAt(k):score.PlayerAt(k);
                     var prev=echo?score.EchoAt(k-1):score.PlayerAt(k-1);
-                    correct=(pos==prev?-1:game.level.Degree(pos))==value;
+                    var after=echo?score.EchoState(k):score.PlayerState(k);
+                    bool cut=echo&&score.IsCut(n-k);
+                    int actual=cut?-3:after.broken!=default?-2:pos==prev&&after.entry==default?-1:game.level.Degree(pos);
+                    correct=actual==map.Sound(i);
                 }
                 exact&=correct;
                 cells[i].color=i==current?new Color32(24,55,51,255):
                     value<0?new Color32(221,209,189,255):game.level.theme.degreeColors[value];
-                glyphs[i].sprite=symbols[value<0?symbols.Length-1:value];
-                glyphs[i].color=i==current?Color.white:entered&&!correct?new Color32(139,34,25,255):new Color32(12,29,27,255);
+                glyphs[i].sprite=symbols[value<0?game.level.theme.degreeColors.Length+(-value-1):value];
+                glyphs[i].color=i==current?Color.white:entered&&!correct&&!(echo&&map.baton>0)?new Color32(139,34,25,255):new Color32(12,29,27,255);
             }
             matched.enabled=exact && score.WouldWin;
             listen.interactable=change.interactable=game.Editing;

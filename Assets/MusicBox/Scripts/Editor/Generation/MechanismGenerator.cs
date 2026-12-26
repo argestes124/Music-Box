@@ -61,7 +61,7 @@ namespace MusicBox.Authoring
         }
         public static int Spread(MelodyMap m)
         {
-            var counts=new int[m.slot>=10?7:5];foreach(int t in m.notes)counts[t]++;
+            var counts=new int[m.slot>=10&&m.slot<20?7:5];foreach(int t in m.notes)counts[t]++;
             return counts.Max()-counts.Min();
         }
         public static IOrderedEnumerable<MelodyMap> Ranked(IEnumerable<MelodyMap> maps)
