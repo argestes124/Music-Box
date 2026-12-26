@@ -19,7 +19,7 @@ namespace MusicBox
         {
             var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>(
                 $"Assets/MusicBox/Levels/{id.Substring(0,2)}/{id}.asset");
-            Check(level && level.number == number && level.size == Cell(6,6), id + " level");
+            Check(level && level.number == number && level.size == (id=="CN_01" ? Cell(3,3) : Cell(6,6)), id + " level");
             Check(level.theme && level.theme.music, id + " theme and sound bank");
             var theme = level.theme;
             var music = theme.music;
@@ -109,7 +109,7 @@ namespace MusicBox
             Check(wins==4, "four winning rhythms");
         }
 
-        [MenuItem("Tools/Music Box/Check five levels")]
+        [MenuItem("Tools/Music Box/Check manual stages and originals")]
         static void RunMenu() => Debug.Log(Run());
 
         public static string Run()
@@ -168,7 +168,7 @@ namespace MusicBox
             Check(!rock.EchoState(0).IsBroken(top) && !rock.WouldWin, "reset stones");
             rock.Undo();
             Check(rock.WouldWin, "restore prior stone state");
-            return "PASS - 5 level assets, 180 cells, key condition, portal reentry, four rest rhythms, edit history, stone revisions";
+            return "PASS - original layouts and CN tutorial, key condition, portal reentry, four rest rhythms, edit history, stone revisions";
         }
     }
 }

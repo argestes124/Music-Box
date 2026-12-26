@@ -111,10 +111,15 @@ namespace MusicBox.Authoring
             var wind=Group("Wind",env);
             for(int i=0;i<v.leaves.Length;i++)v.leaves[i]=World(wind,"Leaf "+i,theme.leaf,i%2==0?130:520,70+i*49,-5);
             var floor=Group("Stones",root);
-            v.stones=new SpriteRenderer[36];
-            for(int j=0;j<6;j++)for(int i=0;i<6;i++)
-                v.stones[j*6+i]=World(floor,$"Cell {i+1},{6-j}",art.tiles[(i*7+j*5+i*j)%3],230+i*36,78+j*36,0);
-            World(root,"Frame",theme.frame,320,168,1);
+            v.stones=new SpriteRenderer[def.size.x*def.size.y];
+            for(int j=0;j<def.size.y;j++)for(int i=0;i<def.size.x;i++)
+            {
+                var cell=new Vector2Int(i+1,def.size.y-j);
+                var pos=PixelGrid.Center(cell,def.size);
+                v.stones[j*def.size.x+i]=World(floor,$"Cell {cell.x},{cell.y}",art.tiles[(i*7+j*5+i*j)%3],pos.x,pos.y,0);
+            }
+            var frame=def.size==new Vector2Int(6,6)?theme.frame:Shared("Manual/Frame"+def.number);
+            World(root,"Frame",frame,320,168,1);
             v.trail=World(root,"Paths",null,320,168,2);
             var target=Group("Goal",root);
             var center=PixelGrid.Center(def.goal,def.size);
@@ -128,6 +133,7 @@ namespace MusicBox.Authoring
                 g.enabled=i<2; v.glints[i]=g;
             }
             PlaceMechanics(root,v,def);
+            v.TintBoard();
             var actor=Group("04 · Cat");
             var start=PixelGrid.Center(def.start,def.size);
             v.wave=World(actor,"Footfall",null,start.x,start.y,6);
@@ -193,14 +199,13 @@ namespace MusicBox.Authoring
             var hud=canvas.gameObject.AddComponent<ScoreHud>();hud.art=art;
             var t=canvas.transform;
             var head=UIGroup(t,"Chapter and notes");
-            if(level.number==1)Pic(head,Skin("TitleLines"),320,11);
-            if(level.number!=1)hud.heading=level.number==5?SpriteAt(Root+"Content/Themes/JP/Labels/Heading05"):level.theme.title;
-            hud.title=level.number==1?Pic(head,level.theme.title,307,11):Pic(head,hud.heading,320,12);
+            hud.heading=InPractice(level)?Shared("Practice/Title"+level.campaignSlot):Shared("Manual/Title"+level.number);
+            hud.title=Pic(head,hud.heading,320,12);
             hud.levelDigits=new Image[4];
             for (int i=0;i<4;i++)
             {
                 var digit=Pic(head,art.titleDigits[i==1?1:0],343+12*i,11);
-                digit.color=new Color32(13,13,13,255);digit.enabled=level.number==1 && i<2;hud.levelDigits[i]=digit;
+                digit.color=new Color32(13,13,13,255);digit.enabled=false;hud.levelDigits[i]=digit;
             }
             hud.sound=Pic(head,art.musicOn,596,15);
             hud.mute=Hit(head,"Sound",596,15,26,28,hud.sound);
@@ -212,6 +217,7 @@ namespace MusicBox.Authoring
             {
                 int x=320+Mathf.RoundToInt((i-(total-1)*.5f)*Mathf.Min(40,208f/Mathf.Max(1,total-1)));
                 hud.notes[i]=Pic(head,i==level.theme.music.DegreeAt(level.start)?level.theme.litNotes[i]:level.theme.idleNotes[i],x+.5f,43,"Tone "+(i+1));
+                hud.notes[i].color=level.theme.degreeColors[i];
                 hud.noteButtons[i]=Hit(head,"Audition "+(i+1),x,43,32,26,hud.notes[i]);
             }
             var bar=UIGroup(t,"Transport");
@@ -278,7 +284,9 @@ namespace MusicBox.Authoring
                 hud.meter.enabled=false;hud.rest=Skin("Rest");hud.restSlot=Skin("RestSlot");
                 hud.tip=Skin("CatTip");
             }
-            else if(level.number>1)hud.tip=Label(level,"Tip");
+            else if(level.pool)hud.tip=null;
+            else if(level.number==2)hud.tip=Shared("Manual/BumpTip");
+            else if(level.number>2)hud.tip=Label(level,"Tip");
             hud.winPanel=Overlay(t,"Complete");
             var win=hud.winPanel.transform;
             Pic(win,Skin("ClearPanel"),320,93);
@@ -287,16 +295,22 @@ namespace MusicBox.Authoring
             hud.winPanel.SetActive(false);
             hud.pausePanel=Overlay(t,"Pause");
             var modal=hud.pausePanel.transform;
-            Pic(modal,level.conductor==default?Label(level,"Pause"):Skin("PauseCut"),320,171.5f);
+            Pic(modal,level.pool?Label(level,"Pause"):level.number==2?Shared("Manual/BumpPause"):level.conductor==default?Label(level,"Pause"):Skin("PauseCut"),320,171.5f);
             hud.resume=Tool(modal,"Continue",240,191);
             hud.cancel=Tool(modal,"Back",320,191);
             hud.reset=Tool(modal,"Reset",400,191);
+            if(InPractice(level))
+            {
+                PracticeNavigation(hud,modal,level.campaignSlot);
+                hud.pausePanel.SetActive(false);
+                return;
+            }
             hud.destinations=LevelIds;
             hud.chapters=new Button[LevelIds.Length];
             for(int i=0;i<LevelIds.Length;i++)
             {
-                var icon=Pic(modal,Skin("Jump"+(i+1)),320+(i-2)*63+.5f,236.5f);
-                hud.chapters[i]=Hit(modal,"Visit "+LevelIds[i],320+(i-2)*63,236,61,25,icon);
+                var icon=Pic(modal,Shared("Manual/Jump"+(i+1)),320+(i-3)*46+.5f,236.5f);
+                hud.chapters[i]=Hit(modal,"Visit "+LevelIds[i],320+(i-3)*46,236,45,25,icon);
                 if(i+1==level.number)icon.color=new Color(.76f,.76f,.76f);
             }
             hud.pausePanel.SetActive(false);
@@ -373,6 +387,7 @@ namespace MusicBox.Authoring
             c.display=display;
             c.board=DrawBoard(level,art);
             c.hud=DrawHud(camera,display,level,art);
+            if(level.pool)PracticeHud(c);
             new GameObject("07 · Input",typeof(EventSystem),typeof(InputSystemUIInputModule));
             var screen=Group("08 · Screen clear").gameObject.AddComponent<Camera>();
             screen.orthographic=true;screen.cullingMask=0;screen.depth=-10;

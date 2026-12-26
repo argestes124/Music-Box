@@ -21,6 +21,7 @@ namespace MusicBox
         public bool IsPlaying {get; private set;}
         public bool IsPaused => MenuOpen || held;
         public bool Won {get; private set;}
+        public bool ShowForecast => Editing && !missed;
         public bool Editing => !IsPlaying && !Won && !MenuOpen;
         public int PlayingIndex => IsPlaying && played>0 ? Score.Count-played : -1;
         bool inserting, held, missed;
@@ -37,20 +38,31 @@ namespace MusicBox
             music.StopAll();
             SceneManager.LoadScene(scene);
         }
-        public void NextChapter() => LoadChapter(string.IsNullOrEmpty(level.nextScene) ? "CN_01" : level.nextScene);
+        public void NextChapter() => LoadChapter(string.IsNullOrEmpty(level.nextScene) ? (level.pool && level.number==13?"CN_Practice_01":"CN_01") : level.nextScene);
 
         void Start()
         {
+            if(level.pool)
+            {
+                level=Instantiate(level);
+                board.level=level;
+                GetComponent<MelodySession>().Select(level);
+            }
             Score=new ScoreModel(level);
             music.bank=level.theme.music;
             Muted=mutedBetweenScenes;
             music.SetMuted(Muted);
             board.Initialize();
             hud.Bind(this);
+            if(level.pool)GetComponent<MelodySession>().Bind(this);
             Redraw();
             hud.Introduce();
         }
 
+        void OnDestroy()
+        {
+            if(level && level.pool && Application.isPlaying && level.map!=null)Destroy(level);
+        }
         void Update()
         {
             InputKeys();
@@ -110,8 +122,12 @@ namespace MusicBox
         }
         public void BoardClick(Vector2 p)
         {
-            if(!Editing || p.x<212 || p.x>=428 || p.y<60 || p.y>=276) return;
-            var target = new Vector2Int((int)((p.x-212)/36)+1,6-(int)((p.y-60)/36));
+            if(!Editing) return;
+            var topLeft = PixelGrid.Center(new Vector2Int(1,level.size.y),level.size);
+            var col = Mathf.FloorToInt((p.x-topLeft.x+PixelGrid.Cell/2)/PixelGrid.Cell);
+            var row = Mathf.FloorToInt((p.y-topLeft.y+PixelGrid.Cell/2)/PixelGrid.Cell);
+            if(col<0 || row<0 || col>=level.size.x || row>=level.size.y)return;
+            var target = new Vector2Int(col+1,level.size.y-row);
             var d=target-Score.Position;
             if(d.sqrMagnitude==1) Move(d);
             else if (First>=0 || Linked>=0 || missed) Edit();
@@ -130,7 +146,7 @@ namespace MusicBox
             Page=Mathf.Clamp(Page,0,Mathf.Max(0,(Score.Count-1)/10));
             board.Jump(Score.Position);
             board.Refresh(Score,-1);
-            hud.SetTone(level.theme.music.DegreeAt(Score.Position),false);
+            hud.SetTone(level.Degree(Score.Position),false);
             hud.Sync(this);
         }
         public void Edit()
@@ -172,7 +188,7 @@ namespace MusicBox
         void PortalExit()
         {
             music.PlayPortal(exitCell,exitReplay,false);
-            hud.SetTone(level.theme.music.DegreeAt(exitCell));
+            hud.SetTone(level.Degree(exitCell));
             exitDelay=0;
         }
         void Sound(BoardState before,BoardState after,bool echo)
@@ -183,12 +199,12 @@ namespace MusicBox
             if(after.entry!=default)
             {
                 music.PlayPortal(after.entry,echo,true);
-                hud.SetTone(level.theme.music.DegreeAt(after.entry));
+                hud.SetTone(level.Degree(after.entry));
                 exitCell=after.position;exitReplay=echo;exitDelay=.10f;
                 return;
             }
-            music.PlayStep(after.position,echo,before.position==after.position);
-            if(before.position!=after.position) hud.SetTone(level.theme.music.DegreeAt(after.position));
+            music.PlayStep(level.Pitch(after.position),echo,before.position==after.position);
+            if(before.position!=after.position) hud.SetTone(level.Degree(after.position));
         }
         public void ToggleCut()
         {
@@ -327,7 +343,7 @@ namespace MusicBox
             {
                 board.Jump(Score.EchoAt(Score.Count));
                 board.Refresh(Score,Score.Count);
-                hud.SetTone(level.theme.music.DegreeAt(Score.EchoAt(Score.Count)));
+                hud.SetTone(level.Degree(Score.EchoAt(Score.Count)));
             }
             Won=Score.WouldWin;missed=!Won;
             board.Finish(Won);

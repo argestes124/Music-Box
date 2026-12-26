@@ -166,6 +166,17 @@ namespace MusicBox
             return echo[completed];
         }
 
+        // Preview a possible rest without mutating the score, history or collected items.
+        public BoardState Predict(int toggle=-1)
+        {
+            if(toggle<0 || toggle>=Count || CutLimit==0 || (!IsCut(toggle) && RemainingCuts==0))
+                return EchoState(Count);
+            var state=PlayerState(Count).Hold();
+            for(int i=Count-1;i>=0;i--)
+                state=IsCut(i)^(i==toggle) ? state.Hold() : Step(state,Direction(i));
+            return state;
+        }
+
         public bool WouldWin => Count > 0 && EchoAt(Count) == goal &&
                                 (key == default || EchoState(Count).hasKey);
         public bool CanUndo=>undo.Count!=0;

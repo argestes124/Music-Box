@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd9fd48cac517f447a90f48265e9d1a0, type: 3}
+  m_Name: CN_Practice_08
+  m_EditorClassIdentifier: Assembly-CSharp::MusicBox.LevelDefinition
+  theme: {fileID: 11400000, guid: 0981260ed5b354e488757ed5f296da66, type: 2}
+  pool: {fileID: 11400000, guid: 8e246d8e7e18a4d45a180538d8e9ab80, type: 2}
+  lesson: Boundary
+  campaignSlot: 8
+  number: 8
+  size: {x: 6, y: 6}
+  start: {x: 5, y: 5}
+  goal: {x: 5, y: 2}
+  key: {x: 0, y: 0}
+  portalA: {x: 0, y: 0}
+  portalB: {x: 0, y: 0}
+  conductor: {x: 0, y: 0}
+  cutLimit: 2
+  stones: []
+  nextScene: EG_Practice_09
+  beatSeconds: 0.41

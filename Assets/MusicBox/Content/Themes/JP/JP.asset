@@ -16,6 +16,17 @@ MonoBehaviour:
   title: {fileID: 21300000, guid: 26066440338304e4ebe3ba8c8ae4a8df, type: 3}
   palette: {fileID: 4900000, guid: 77f720d2c7c745143b2e873959a586e4, type: 3}
   music: {fileID: 11400000, guid: f39d6de149e01d048ad5fe09d6cfd280, type: 2}
+  degreeColors:
+  - serializedVersion: 2
+    rgba: 4293259775
+  - serializedVersion: 2
+    rgba: 4292796415
+  - serializedVersion: 2
+    rgba: 4292134143
+  - serializedVersion: 2
+    rgba: 4291077875
+  - serializedVersion: 2
+    rgba: 4289758680
   landscape:
   - {fileID: 21300000, guid: f4b5f92ebae425748ba208e0abb48bc5, type: 3}
   - {fileID: 21300000, guid: 554d61288aea2164f902407972f22d91, type: 3}
@@ -32,14 +43,14 @@ MonoBehaviour:
   stoneAlt: {fileID: 21300000, guid: dd8e7d7d3ef2331438fb94c044314f01, type: 3}
   padlock: {fileID: 0}
   idleNotes:
-  - {fileID: 21300000, guid: 3824e67e61cd9ee4a9129dca88fef58c, type: 3}
-  - {fileID: 21300000, guid: e8ef7fad689ccca488130dd02df17d59, type: 3}
-  - {fileID: 21300000, guid: 242ac0603927f084798e761d70207238, type: 3}
-  - {fileID: 21300000, guid: ddd320da7e10b3d418dc22242cb3a099, type: 3}
-  - {fileID: 21300000, guid: 045b3780cf202164da5ca9a52ef33d94, type: 3}
+  - {fileID: 21300000, guid: 0adb65d7a15b6bf4fa38c03001dd3148, type: 3}
+  - {fileID: 21300000, guid: 5208c938cf027e241b6deeb656c9c0be, type: 3}
+  - {fileID: 21300000, guid: 236195e8ee60fe5448d033f33497063a, type: 3}
+  - {fileID: 21300000, guid: 029e36e526eab4349afc15605beefe91, type: 3}
+  - {fileID: 21300000, guid: 941aa32c15e31b044a18cc2b5c826ba1, type: 3}
   litNotes:
-  - {fileID: 21300000, guid: ec711372b9e069e49b8f94e6fead717f, type: 3}
-  - {fileID: 21300000, guid: 0aa5208b4703c354cb3ab5820b63db40, type: 3}
-  - {fileID: 21300000, guid: 96a7af9eb31b07947909835d9b7169d9, type: 3}
-  - {fileID: 21300000, guid: e666a27b80aa26544af567fb5f8118fa, type: 3}
-  - {fileID: 21300000, guid: 2afc7bf5d5f55ea439d4e0f1214e83c1, type: 3}
+  - {fileID: 21300000, guid: c0efb58099910884b965fb11fde79d73, type: 3}
+  - {fileID: 21300000, guid: f433b17fa5bf9834bb9e1788c32991cd, type: 3}
+  - {fileID: 21300000, guid: b9ff26d64005d1d4d8b164a7c9af4418, type: 3}
+  - {fileID: 21300000, guid: ce01fbd5f0c74dc449d63160c55c0439, type: 3}
+  - {fileID: 21300000, guid: 7ae2eaed0660f97408e46c5b07254d93, type: 3}

@@ -1,0 +1,1 @@
+PASS 300 chapter draws, 150 edit + overlap tests, 6 seed repeats. 150 maps validated. PASS 7 manual levels | PASS - original layouts and CN tutorial, key condition, portal reentry, four rest rhythms, edit history, stone revisions PASS - both solutions, edit history, collision, late win, 10000 commands, 4 viewports

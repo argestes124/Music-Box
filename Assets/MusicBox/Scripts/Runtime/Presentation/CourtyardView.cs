@@ -8,6 +8,18 @@ namespace MusicBox
         public SharedArt art;
         public SpriteRenderer cat, outline, ghost, shadow, gate, bell, trail, wave;
         public SpriteRenderer[] glints, leaves, stones;
+        public SpriteRenderer accentA, accentB;
+        public void TintBoard()
+        {
+            for(int i=0;i<stones.Length;i++)
+            {
+                var cell=new Vector2Int(1+i%level.size.x,level.size.y-i/level.size.x);
+                var main=cell==level.portalA?level.portalB:cell==level.portalB?level.portalA:cell;
+                stones[i].color=level.map==null ? level.theme.Tone(main) : level.theme.degreeColors[level.Degree(main)];
+            }
+            if(accentA)accentA.color=level.theme.Tone(level.portalA);
+            if(accentB)accentB.color=level.theme.Tone(level.portalB);
+        }
         float clock, moveAge = 1, ringAge = 1, chimeAge = 1;
         bool stopped, echo, bump, facingLeft;
         Vector2 from, to, direction;
@@ -19,10 +31,37 @@ namespace MusicBox
         Vector2 entryCenter, impact;
         float fractureAge=1;
         bool teleport;
+        SpriteRenderer forecast;
+        public void ShowForecast(ScoreModel score,bool show,int toggle)
+        {
+            if(!forecast)return;
+            forecast.enabled=show && score.Count>0;
+            if(!forecast.enabled)return;
+            var end=score.Predict(toggle).position;
+            var point=PixelGrid.Center(end,level.size);
+            bool overlap=end==score.Position;
+            forecast.transform.localScale=Vector3.one*(overlap?.5f:1f);
+            if(overlap)point+=new Vector2Int(10,-10);
+            PixelGrid.Place(forecast.transform,point);
+        }
         public void Initialize()
         {
+            if(art.forecast)
+            {
+                forecast=new GameObject("Predicted landing").AddComponent<SpriteRenderer>();
+                forecast.transform.SetParent(cat.transform.parent,false);
+                forecast.sharedMaterial=cat.sharedMaterial;
+                forecast.sprite=art.forecast;
+                forecast.sortingOrder=11;
+                forecast.enabled=false;
+            }
             var target = PixelGrid.Center(level.goal, level.size);
             PixelGrid.Place(gate.transform,target);
+            if(key && level.map!=null)
+            {
+                PixelGrid.Place(key.transform,PixelGrid.Center(level.key,level.size));
+                PixelGrid.Snap(padlock,(Vector2)target+new Vector2(-4.5f,5.5f));
+            }
             bellPivot = (Vector2)target + new Vector2(.5f,-15);
             if(bell)PixelGrid.Snap(bell,bellPivot + Vector2.up * 11.5f);
             for (int i=0; i<stones.Length; i++)
@@ -31,6 +70,7 @@ namespace MusicBox
                 stones[i].sprite = art.tiles[(col*7+row*5+col*row)%art.tiles.Length];
                 PixelGrid.Place(stones[i].transform,PixelGrid.Center(new Vector2Int(col+1,level.size.y-row),level.size));
             }
+            TintBoard();
             ink = new RouteInk(trail, wave, level.size);
             Jump(level.start);
         }

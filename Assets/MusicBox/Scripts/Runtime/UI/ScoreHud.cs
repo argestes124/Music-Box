@@ -34,6 +34,8 @@ namespace MusicBox
         public void Bind(LevelController game)
         {
             theme=game.level.theme;
+            foreach(Transform child in notes[0].transform.parent)
+                if(child.name.StartsWith("Degree "))child.gameObject.SetActive(false);
             title.sprite=heading?heading:theme.title;
             Number(levelDigits,art.titleDigits,game.level.number.ToString("00"),349,11,12,Ink);
             if(heading)foreach(var digit in levelDigits)digit.enabled=false;
@@ -61,7 +63,7 @@ namespace MusicBox
             Click(reset,game.ClearSteps); Click(cancel,game.Edit);
             Click(again,game.ClearSteps); Click(review,game.Edit);
             Click(actions[0],game.Exchange); Click(actions[1],game.ToggleInsert); Click(actions[2],game.Remove);
-            SetTone(theme.music.DegreeAt(game.level.start), false);
+            SetTone(game.level.Degree(game.level.start), false);
         }
 
         public void SetTone(int index, bool animate = true)
@@ -70,6 +72,7 @@ namespace MusicBox
             shake=animate ? .32f : 0;
             for (int i=0;i<notes.Length;i++)
             {
+                notes[i].color=theme.degreeColors[i];
                 notes[i].sprite=i==lit ? theme.litNotes[i] : theme.idleNotes[i];
                 notes[i].rectTransform.localRotation=Quaternion.identity;
             }
@@ -114,6 +117,8 @@ namespace MusicBox
         static int Arrow(Vector2Int d) => d.x<0?1:d.x>0?2:d.y>0?0:3;
         public void Sync(LevelController game)
         {
+            game.board.ShowForecast(game.Score,game.ShowForecast,game.Linked);
+            if(game.level.pool)game.GetComponent<MelodySession>().Refresh();
             var score=game.Score;
             bool editing=game.Editing;
             bool paused=game.IsPaused;

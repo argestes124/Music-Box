@@ -8,6 +8,7 @@ namespace MusicBox
     {
         public Sprite[] tiles;
         public Sprite[] idle, walk, up, down, sit;
+        public Sprite forecast;
         public Sprite blink, bump, shadow, star;
         public Sprite[] echoWalk, echoUp, echoDown, echoIdle;
         public Sprite[] smallDigits, pageDigits, titleDigits, directions;

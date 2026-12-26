@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: CN_01
   m_EditorClassIdentifier: Assembly-CSharp::MusicBox.LevelDefinition
   theme: {fileID: 11400000, guid: 0981260ed5b354e488757ed5f296da66, type: 2}
+  lesson: Reverse
+  campaignSlot: 1
   number: 1
-  size: {x: 6, y: 6}
+  size: {x: 3, y: 3}
   start: {x: 1, y: 1}
   goal: {x: 3, y: 3}
   key: {x: 0, y: 0}
@@ -23,5 +25,5 @@ MonoBehaviour:
   conductor: {x: 0, y: 0}
   cutLimit: 2
   stones: []
-  nextScene: EG_02
+  nextScene: CN_02
   beatSeconds: 0.41

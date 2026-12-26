@@ -6,6 +6,14 @@ namespace MusicBox
     public sealed class LevelDefinition : ScriptableObject
     {
         public ChapterTheme theme;
+        public MelodyPool pool;
+        [System.NonSerialized] public MelodyMap map;
+        public int Pitch(Vector2Int cell) => map==null ? theme.music.PitchIndex(cell)
+            : map.notes[(cell.y-1)*6+cell.x-1];
+        public int Degree(Vector2Int cell) => Pitch(cell)%theme.music.degreesPerOctave;
+        [Tooltip("Manual stage classification. Display order is independent of campaign slot.")]
+        public string lesson;
+        public int campaignSlot;
         [Min(1)] public int number = 1;
         public Vector2Int size = new Vector2Int(6, 6);
         public Vector2Int start = Vector2Int.one;

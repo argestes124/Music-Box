@@ -31,7 +31,7 @@ namespace MusicBox
             int i=(p.y*216)+p.x;
             pixels[i]=pixels[i+1]=pixels[i+216]=pixels[i+217]=c;
         }
-        static Vector2Int Local(Vector2Int cell) => (cell-Vector2Int.one)*36+new Vector2Int(17,17);
+        Vector2Int Local(Vector2Int cell) => PixelGrid.Center(cell,size) * new Vector2Int(1,-1) + new Vector2Int(-213,275);
         // The print is a 16px stamp centered on the tile, including the half-pixel pivot.
         // Mark the cells that the cat leaves. Its current tile stays clear beneath the actor.
         static readonly string[] paw={

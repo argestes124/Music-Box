@@ -39,6 +39,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 04d844f4ce621844aa05637639388047, type: 3}
   - {fileID: 21300000, guid: c13398b4ad4e7d441839e099ced52a7e, type: 3}
   - {fileID: 21300000, guid: 5f848e9de6b2a9b4c95c9bf52be06f10, type: 3}
+  forecast: {fileID: 21300000, guid: a0bcd167e098abc439a6ef8e2b4b1910, type: 3}
   blink: {fileID: 21300000, guid: afc3c783ea4aeaa4a8c690dbf8db10f9, type: 3}
   bump: {fileID: 21300000, guid: 8260398e700d4e846b0c9d4b5d6986c4, type: 3}
   shadow: {fileID: 21300000, guid: 90b62bb825da65740b4ea9390187d963, type: 3}

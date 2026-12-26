@@ -10,7 +10,7 @@ namespace MusicBox.Authoring
 {
     public static partial class ChinaScene
     {
-        static readonly string[] LevelIds={"CN_01","EG_02","CT_03","JP_04","JP_05"};
+        static readonly string[] LevelIds={"CN_01","CN_02","EG_03","CT_04","JP_05_Cut","JP_06","JP_07"};
         static string PathFor(string id)=>Root+"Scenes/"+id.Substring(0,2)+"/"+id+".unity";
         static string ThemeRoot(string code)=>Root+"Content/Themes/"+code+"/";
         static Sprite Label(LevelDefinition level,string name)=>
@@ -78,6 +78,10 @@ namespace MusicBox.Authoring
             {
                 board.portalA=Prop("Portal A",theme.portalA,level.portalA);
                 board.portalB=Prop("Portal B",theme.portalB,level.portalB);
+                var triangle=Shared("Manual/Accent");
+                board.accentA=Prop("Entry note A",triangle,level.portalA);
+                board.accentB=Prop("Entry note B",triangle,level.portalB);
+                board.accentA.sortingOrder=board.accentB.sortingOrder=1;
             }
             if(level.conductor!=default)
             {
@@ -94,50 +98,6 @@ namespace MusicBox.Authoring
                 }
             }
         }
-        public static string AssembleCampaign()
-        {
-            var active=SceneManager.GetActiveScene();
-            if(active.isDirty || EditorApplication.isPlaying || SceneManager.sceneCount!=1)
-                throw new InvalidOperationException("Save changes and exit Play mode before assembly.");
-            if(LevelIds.Skip(1).Any(id=>AssetDatabase.LoadAssetAtPath<SceneAsset>(PathFor(id))))
-                throw new InvalidOperationException("Campaign scenes already exist. Preserving authored scenes.");
-            var cn=ChapterAssets("CN","中国",5);
-            var eg=ChapterAssets("EG","埃及",7);
-            var ct=ChapterAssets("CT","凯尔特",7);
-            var jp=ChapterAssets("JP","日本",5);
-            Vector2Int P(int x,int y)=>new Vector2Int(x,y);
-            var one=Make(0,cn,P(1,1),P(3,3));
-            var two=Make(1,eg,P(4,2),P(2,4));two.key=P(1,4);
-            var three=Make(2,ct,P(1,1),P(5,4));three.portalA=P(2,4);three.portalB=P(4,1);
-            var four=Make(3,jp,P(1,1),P(4,4));four.conductor=P(2,2);four.cutLimit=2;
-            var five=Make(4,jp,P(2,1),P(3,4));
-            five.stones=new[]{P(1,1),P(1,2),P(1,3),P(2,3),P(3,1),P(4,2),P(4,3)};
-            var shared=Load<SharedArt>(Art+"SharedArt.asset");
-            shared.notices=shared.notices.Take(9).Concat(new[]{"NeedKey","Collected","Limit","FindCat"}.Select(Skin)).ToArray();
-            EditorUtility.SetDirty(shared);
-            AssetDatabase.SaveAssets();
-            string checks=MusicBox.FourChecks.Run();
-            // Keep the existing first scene, including its hand-positioned camera and sprites.
-            var first=active.path==ScenePath?active:EditorSceneManager.OpenScene(ScenePath);
-            var hud=Object.FindAnyObjectByType<ScoreHud>();
-            if(!hud.advance)
-            {
-                Object.DestroyImmediate(hud.winPanel);Object.DestroyImmediate(hud.pausePanel);
-                AddPanels(hud,one);
-                EditorSceneManager.MarkSceneDirty(first);
-                if(!EditorSceneManager.SaveScene(first))throw new Exception("Cannot save campaign controls");
-            }
-            foreach(var id in LevelIds.Skip(1))
-            {
-                var path=Root+"Levels/"+id.Substring(0,2)+"/"+id+".asset";
-                CreateLevelScene(Load<LevelDefinition>(path),Load<SharedArt>(Art+"SharedArt.asset"),PathFor(id));
-            }
-            var paths=LevelIds.Select(PathFor).ToArray();
-            EditorBuildSettings.scenes=paths.Select(p=>new EditorBuildSettingsScene(p,true))
-                .Concat(EditorBuildSettings.scenes.Where(s=>!paths.Contains(s.path))).ToArray();
-            AssetDatabase.SaveAssets();
-            EditorSceneManager.OpenScene(ScenePath);
-            return checks;
-        }
+        public static string AssembleCampaign()=>BuildManualStages();
     }
 }

@@ -27,10 +27,10 @@ namespace MusicBox
             }
         }
 
-        public void PlayStep(Vector2Int cell, bool replay, bool blocked)
+        public void PlayStep(int pitch, bool replay, bool blocked)
         {
             if (!bank) return;
-            Play(blocked ? bank.knock : bank.Note(bank.PitchIndex(cell), replay));
+            Play(blocked ? bank.knock : bank.Note(pitch, replay));
         }
 
         public void PlayPortal(Vector2Int cell, bool replay, bool entry)

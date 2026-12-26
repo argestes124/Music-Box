@@ -1,0 +1,14 @@
+1 won   
+2 won  CN-C4 LLUU
+3 won  CN-A5 RDLDR
+4 won  CN-B6 LUUURD
+5 won  CN-A7 LUURRDD
+6 won   
+7 won W1 CN-C6 DLDRRU
+8 won W2 CN-A6 LUULUR
+9 won   
+10 won K3 EG-B6 LLDRDR
+11 won K2 EG-A6 LLLUUR
+12 won W2+K3 EG-C6 UDLDDR
+13 won W2+K2 EG-A7 RDLDRRR
+PASS
